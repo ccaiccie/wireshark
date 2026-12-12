@@ -231,7 +231,7 @@ WSLUA_CONSTRUCTOR Int64_new(lua_State* L) {
                     lua_type(L, WSLUA_OPTARG_Int64_new_HIGHVALUE) == LUA_TNUMBER) {
                     int64_t h = wslua_toint64(L, WSLUA_OPTARG_Int64_new_HIGHVALUE);
                     value &= UINT64_C(0x00000000FFFFFFFF);
-                    h <<= 32; h &= UINT64_C(0xFFFFFFFF00000000);
+                    h = (int64_t)((uint64_t)h << 32);
                     value += h;
                 }
                 break;
@@ -404,7 +404,7 @@ WSLUA_METAMETHOD Int64__pow(lua_State* L) {
     int64_t num2 = getInt64(L,2);
     int64_t result;
     if (num1 == 2) {
-        result = (num2 >= 8 * (int64_t) sizeof(int64_t)) ? 0 : ((int64_t)1 << num2);
+        result = (num2 >= 8 * (int64_t) sizeof(int64_t)) ? 0 : (int64_t)(UINT64_C(1) << num2);
     }
     else {
         for (result = 1; num2 > 0; num2 >>= 1) {
