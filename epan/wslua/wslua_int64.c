@@ -398,12 +398,27 @@ WSLUA_METAMETHOD Int64__mod(lua_State* L) {
 
 WSLUA_METAMETHOD Int64__pow(lua_State* L) {
     /* The first <<lua_class_Int64,`Int64`>> is taken to the power of the second <<lua_class_Int64,`Int64`>>, returning a new
-       one. This may truncate the value.
+       one. This may truncate the value. A negative power truncates toward zero, and raising zero to a
+       negative power results in a Lua error.
      */
     int64_t num1 = getInt64(L,1);
     int64_t num2 = getInt64(L,2);
     int64_t result;
-    if (num1 == 2) {
+    if (num2 < 0) {
+        /* The result of a negative power truncates toward zero, as
+           with integer division. */
+        if (num1 == 0) {
+            return luaL_error(L, "Trying to raise Int64 zero to a negative power");
+        }
+        if (num1 == 1) {
+            result = 1;
+        } else if (num1 == -1) {
+            result = (num2 & 1) ? -1 : 1;
+        } else {
+            result = 0;
+        }
+    }
+    else if (num1 == 2) {
         result = (num2 >= 8 * (int64_t) sizeof(int64_t)) ? 0 : (int64_t)(UINT64_C(1) << num2);
     }
     else {
